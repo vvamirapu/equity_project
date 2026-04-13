@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equity Pulse | Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f7f6;
+        }
+
+        .pulse-up {
+            color: #198754 !important;
+            font-weight: bold;
+        }
+
+        .pulse-down {
+            color: #dc3545 !important;
+            font-weight: bold;
+        }
+
+        .card {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom mb-4">
+        <div class="container">
+            <span class="navbar-brand fw-bold text-primary">EQUITY PULSE</span>
+            <div class="ms-auto d-flex align-items-center">
+                <span class="me-3 text-muted">Welcome, <strong>{{ user.username }}</strong></span>
+                <a href="{% url 'logout' %}" class="btn btn-sm btn-outline-danger fw-bold">Sign Out</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-success alert-dismissible fade show">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+
+        <div class="row align-items-center mb-4">
+            <div class="col-md-6">
+                <h2>Portfolio Summary</h2>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <h3 class="fw-bold mb-0">{{ grand_total }}</h3>
+                <span class="{% if is_up %}pulse-up{% else %}pulse-down{% endif %}">
+                    {% if is_up %}▲{% else %}▼{% endif %} {{ net_profit_loss }}
+                </span>
+            </div>
+        </div>
+
+        <div class="card p-4 mb-4">
+            <h5 class="fw-bold mb-3 text-secondary">Add/Update Holding</h5>
+            <form method="POST" class="row g-3">
+                {% csrf_token %}
+                <div class="col-md-4"><input type="text" name="ticker" class="form-control"
+                        placeholder="Ticker (e.g. TSLA)" required></div>
+                <div class="col-md-3"><input type="number" step="0.0001" name="quantity" class="form-control"
+                        placeholder="Shares" required></div>
+                <div class="col-md-3"><input type="number" step="0.01" name="price" class="form-control"
+                        placeholder="Price Paid" required></div>
+                <div class="col-md-2"><button type="submit" class="btn btn-primary w-100 fw-bold">Save</button></div>
+            </form>
+        </div>
+
+        <div class="card p-4">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Symbol</th>
+                        <th>Shares</th>
+                        <th>Market Value</th>
+                        <th class="text-end">Profit/Loss</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in portfolio %}
+                    <tr>
+                        <td><span class="badge bg-dark">{{ row.symbol }}</span></td>
+                        <td>{{ row.shares }}</td>
+                        <td>{{ row.mkt_val }}</td>
+                        <td class="text-end {% if row.is_up %}pulse-up{% else %}pulse-down{% endif %}">
+                            {{row.profit_loss }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">No holdings yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>
